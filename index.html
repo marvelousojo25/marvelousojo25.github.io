@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml"/>
+<title>Ojo Marvelous — Video Editor | MV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Public+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --turq:#00b8c4; --turq2:#0fd3de; --turq-soft:#7deef4; --deep:#0a2540; --deep2:#0e355e; --navy:#07182c;
+  --bg:#ffffff; --bg2:#eefafb; --bg3:#f7fcfd; --ink:#0a2540; --muted:#48657d; --line:#cfe9ec;
+  --card:#ffffff; --chip:#e2f7f8; --wa:#25d366; --wa-dark:#128c4b;
+  --shadow:0 18px 44px rgba(10,37,64,.12); --shadow-sm:0 8px 22px rgba(10,37,64,.09);
+  --gridline:rgba(10,37,64,.055);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#07182c; --bg2:#0a2540; --bg3:#0c2a47; --ink:#eef8f9; --muted:#a9c4d3; --line:#1d4767; --card:#0c2a47; --chip:#123a5c; --gridline:rgba(125,238,244,.06); --shadow:0 18px 44px rgba(0,0,0,.4); --shadow-sm:0 8px 22px rgba(0,0,0,.32); }
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;font-family:"Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden;
+  background-image:linear-gradient(var(--gridline) 1px,transparent 1px),linear-gradient(90deg,var(--gridline) 1px,transparent 1px);background-size:44px 44px}
+h1,h2,h3{font-family:"Sora",sans-serif;line-height:1.06;letter-spacing:-.02em;margin:0}
+a{color:inherit} img{max-width:100%;display:block}
+button,[role="button"]{min-height:44px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.mono{font-family:"JetBrains Mono",monospace}
+
+/* ---------- animated gradient border ---------- */
+@keyframes borderflow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.gborder{position:relative;border-radius:26px;padding:2px;background:linear-gradient(110deg,var(--turq),var(--deep),var(--turq2),var(--deep2),var(--turq));background-size:300% 300%;animation:borderflow 7s ease infinite}
+.gborder>.inner{border-radius:24px;overflow:hidden;background:var(--card);height:100%}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes pulse-ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.65);opacity:0}}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.gborder,.float-chip,.wa-float:before{animation:none!important}.ticker-track{animation:none!important}.page{animation:none!important}}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:60;background:color-mix(in srgb, var(--bg) 90%, transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header:after{content:"";display:block;height:2px;background:linear-gradient(90deg,var(--turq),var(--turq2),var(--deep),var(--turq));background-size:220% 100%;animation:borderflow 8s linear infinite}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+.logo{display:flex;align-items:center;gap:13px;text-decoration:none;flex-shrink:0}
+.logo img{width:54px;height:54px;filter:drop-shadow(0 6px 14px rgba(0,184,196,.35))}
+.logo .word b{font-family:"Sora";font-size:19px;display:block;line-height:1.05;letter-spacing:-.01em}
+.logo .word span{font-size:11px;color:var(--turq);letter-spacing:.18em;text-transform:uppercase;font-weight:800}
+.links{display:flex;gap:4px;flex-wrap:wrap}
+.links button{background:none;border:0;padding:10px 15px;border-radius:999px;font-weight:600;cursor:pointer;color:var(--muted);font-size:15px;font-family:inherit;transition:background .2s,color .2s}
+.links button:hover{color:var(--ink);background:var(--chip)}
+.links button.active{background:var(--deep);color:#fff;box-shadow:var(--shadow-sm)}
+.cta{background:linear-gradient(120deg,var(--turq),var(--turq2));color:#032630!important;border:0;padding:12px 20px;border-radius:999px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;box-shadow:0 10px 24px rgba(0,184,196,.35);font-size:15px}
+.cta:hover{transform:translateY(-1px)}
+.burger{display:none;background:var(--deep);color:#fff;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-family:inherit;font-weight:700}
+@media(max-width:900px){ .links{display:none;width:100%;flex-direction:column;align-items:stretch;padding:4px 0 12px} .links.open{display:flex} .links button{text-align:left} .burger{display:block} .nav{flex-wrap:wrap} .nav>.cta{display:none} }
+
+/* ---------- pages / reveal ---------- */
+.page{display:none;padding:44px 0 84px;animation:pagein .4s ease}
+.page.active{display:block}
+@keyframes pagein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.12fr .88fr;gap:44px;align-items:center;padding:34px 0 8px}
+@media(max-width:940px){.hero{grid-template-columns:1fr}}
+.eyebrow{display:inline-flex;gap:9px;align-items:center;background:var(--chip);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.eyebrow i{width:8px;height:8px;background:var(--turq);border-radius:50%;display:block;animation:blink 1.8s infinite}
+.hero h1{font-size:clamp(40px,6vw,66px);margin:20px 0 18px}
+.hero h1 em{font-style:normal;color:var(--turq)}
+.hero p.lead{font-size:19px;color:var(--muted);max-width:580px;margin:0}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{padding:14px 22px;border-radius:14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px;font-family:inherit;transition:transform .18s,box-shadow .18s;min-height:48px}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.btn.primary{background:linear-gradient(120deg,var(--turq),var(--turq2));border-color:transparent;color:#032630;box-shadow:0 12px 26px rgba(0,184,196,.32)}
+.btn.dark{background:var(--deep);color:#fff;border-color:var(--deep)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#06351a}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+@media(max-width:560px){.stats{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;top:0;left:0;height:3px;width:44px;background:var(--turq)}
+.stat b{font-family:"Sora";font-size:21px;display:block;margin-bottom:4px}
+.stat span{font-size:13px;color:var(--muted);line-height:1.45;display:block}
+.portrait-wrap{position:relative}
+.portrait-wrap .gborder{box-shadow:var(--shadow)}
+.portrait-wrap img.main{width:100%;height:560px;object-fit:cover;object-position:top;display:block}
+.timeline{position:absolute;left:16px;right:16px;bottom:86px;background:rgba(7,24,44,.82);backdrop-filter:blur(6px);border:1px solid rgba(125,238,244,.35);border-radius:12px;padding:10px 12px;color:#dff7f9}
+.timeline .tl-head{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8fd8de;margin-bottom:7px}
+.timeline .clips{display:flex;gap:4px}
+.timeline .clips i{display:block;height:14px;border-radius:4px;background:var(--turq)}
+.timeline .clips i:nth-child(1){flex:3;background:var(--turq2)} .timeline .clips i:nth-child(2){flex:2;background:#2b6ea8} .timeline .clips i:nth-child(3){flex:4;background:var(--turq)} .timeline .clips i:nth-child(4){flex:1.4;background:#7deef4} .timeline .clips i:nth-child(5){flex:2.6;background:#2b6ea8}
+.float{position:absolute;left:-16px;bottom:18px;background:var(--deep);color:#fff;border-radius:16px;padding:15px 17px;max-width:290px;box-shadow:0 18px 42px rgba(10,37,64,.32);border:1px solid rgba(125,238,244,.3)}
+.float b{color:var(--turq2)} .float p{margin:4px 0 0;font-size:14px;line-height:1.45;color:#d6eaf0}
+.float-chip{position:absolute;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;display:flex;gap:7px;align-items:center;animation:floaty 5s ease-in-out infinite;z-index:3}
+.float-chip i{width:8px;height:8px;border-radius:50%;background:var(--turq);display:block}
+.chip-a{top:22px;left:-14px}.chip-b{top:110px;right:-10px;animation-delay:1.4s}
+@media(max-width:560px){.chip-a{left:8px}.chip-b{right:8px}.float{left:10px}}
+.badge{position:absolute;top:16px;right:16px;background:#fff;color:#0a2540;padding:8px 13px;border-radius:999px;font-weight:800;font-size:13px;box-shadow:var(--shadow-sm);z-index:3}
+
+/* ---------- ticker ---------- */
+.ticker{margin:38px 0 6px;background:var(--deep);border-radius:16px;overflow:hidden;padding:13px 0;position:relative}
+.ticker-track{display:flex;gap:0;width:max-content;animation:ticker 26s linear infinite}
+.ticker span{color:#e8f7f8;font-family:"JetBrains Mono",monospace;font-size:13.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:0 18px;white-space:nowrap}
+.ticker span b{color:var(--turq2);font-weight:700}
+
+/* ---------- strips / sections ---------- */
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:30px 0 4px}
+@media(max-width:820px){.strip{grid-template-columns:1fr}}
+.strip figure{margin:0;border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.strip img{height:220px;width:100%;object-fit:cover;transition:transform .5s ease}
+.strip figure:hover img{transform:scale(1.05)}
+.strip figcaption{position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(transparent, rgba(7,24,44,.9));color:#fff;font-weight:700}
+.strip figcaption small{display:block;font-weight:400;color:#bfeef2;margin-top:2px}
+.section{margin-top:64px}
+.section-head{display:flex;justify-content:space-between;gap:20px;align-items:end;flex-wrap:wrap;margin-bottom:22px}
+.section-head h2{font-size:33px}
+.section-head h2:after{content:"";display:block;width:56px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--turq),var(--turq2));margin-top:10px}
+.section-head p{color:var(--muted);max-width:560px;margin:10px 0 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:920px){.grid3,.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.card:before{content:"";position:absolute;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--turq),var(--turq2));transition:width .35s ease}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.card:hover:before{width:100%}
+.card h3{font-size:19px;margin-bottom:9px}
+.card p{color:var(--muted);margin:0}
+.card ul{margin:13px 0 0;padding-left:18px;color:var(--muted)}
+.card ul li{margin:4px 0}
+.num{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--turq),var(--turq2));color:#032630;display:grid;place-items:center;font-family:"Sora";font-weight:800;margin-bottom:15px;box-shadow:0 8px 18px rgba(0,184,196,.3)}
+.process{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative}
+@media(max-width:920px){.process{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.process{grid-template-columns:1fr}}
+.step{background:var(--card);border:1px solid var(--line);padding:22px;border-radius:18px;box-shadow:var(--shadow-sm)}
+.step .n{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--turq);font-size:13px;letter-spacing:.1em}
+.step b{font-family:"Sora";display:block;font-size:17px;margin:6px 0 6px}
+.step p{color:var(--muted);font-size:14.5px;margin:0}
+
+/* ---------- portfolio ---------- */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.filters button{border:1px solid var(--line);background:var(--card);padding:10px 17px;border-radius:999px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14.5px;transition:all .18s}
+.filters button:hover{border-color:var(--turq)}
+.filters button.active{background:var(--deep);color:#fff;border-color:var(--deep)}
+.work{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:920px){.work{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.work{grid-template-columns:1fr}}
+.work article{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);box-shadow:var(--shadow-sm);transition:transform .2s,box-shadow .2s}
+.work article:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.work .imgwrap{overflow:hidden}
+.work img{height:205px;width:100%;object-fit:cover;transition:transform .5s ease}
+.work video{display:block;width:100%;height:340px;object-fit:cover;background:#000}
+@media(max-width:600px){.work video{height:420px}}
+.work article:hover img{transform:scale(1.06)}
+.work .body{padding:19px}
+.work .body p{font-size:14.5px}
+.tag{display:inline-block;background:var(--chip);color:var(--deep);padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+@media (prefers-color-scheme: dark){.tag{color:var(--turq-soft)}}
+.slot{height:205px;background:linear-gradient(140deg,var(--deep),var(--deep2));color:#fff;display:grid;place-items:center;text-align:center;padding:22px;position:relative;overflow:hidden}
+.slot:before{content:"";position:absolute;inset:10px;border:1.5px dashed rgba(125,238,244,.45);border-radius:14px}
+.slot strong{font-family:"Sora";font-size:18px} .slot span{color:#a8e6ea;font-size:14px}
+
+/* ---------- about ---------- */
+.about-hero{display:grid;grid-template-columns:.92fr 1.08fr;gap:36px;align-items:start}
+@media(max-width:920px){.about-hero{grid-template-columns:1fr}}
+.about-hero .gborder img{border-radius:24px;height:620px;width:100%;object-fit:cover;object-position:top;display:block}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tools span{background:var(--chip);border:1px solid var(--line);padding:9px 13px;border-radius:999px;font-weight:700;font-size:13px}
+
+/* ---------- services ---------- */
+.price-note{background:linear-gradient(140deg,var(--deep),var(--deep2));color:#fff;border-radius:20px;padding:28px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.price-note:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;border:26px solid rgba(15,211,222,.18)}
+.price-note b{color:var(--turq2)}
+details{border:1px solid var(--line);border-radius:14px;padding:17px 18px;background:var(--card);box-shadow:var(--shadow-sm)}
+details+details{margin-top:11px} summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}
+details p{color:var(--muted)}
+
+/* ---------- testimonials ---------- */
+.testimonial-empty{border:2px dashed var(--turq);background:var(--bg2);border-radius:20px;padding:28px}
+.testimonial-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+@media(max-width:920px){.testimonial-slots{grid-template-columns:1fr}}
+.t-slot{border:1px dashed var(--line);background:var(--card);border-radius:16px;padding:19px;color:var(--muted)}
+.t-slot strong{color:var(--ink);display:block;margin-bottom:6px;font-family:"Sora"}
+
+/* ---------- contact ---------- */
+.contact-visual .gborder{box-shadow:var(--shadow)}
+.contact-visual img.main{width:100%;height:300px;object-fit:cover;display:block}
+.contact-mini{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.contact-mini figure{margin:0;border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.contact-mini img{height:132px;width:100%;object-fit:cover}
+.contact-mini figcaption{position:absolute;left:0;right:0;bottom:0;padding:9px 12px;background:linear-gradient(transparent,rgba(7,24,44,.88));color:#fff;font-size:13px;font-weight:700}
+.method{display:flex;gap:15px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow-sm)}
+.method .ic{width:48px;height:48px;flex-shrink:0;border-radius:13px;display:grid;place-items:center;background:#e7fbef;color:var(--wa-dark);border:1px solid #bdeed0}
+.method h3{font-size:17px;margin-bottom:4px}
+.method p{color:var(--muted);margin:0;font-size:14.5px}
+.checklist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px}
+.checklist li{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:15px}
+.checklist li:before{content:"✓";flex-shrink:0;width:22px;height:22px;border-radius:7px;background:var(--turq);color:#032630;font-weight:800;font-size:13px;display:grid;place-items:center;margin-top:1px}
+form{display:grid;gap:14px}
+label{font-weight:700;font-size:14px;display:grid;gap:6px}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--turq);outline-offset:1px;border-color:var(--turq)}
+textarea{min-height:118px}
+.output{background:var(--bg2);border:1px dashed var(--turq);border-radius:16px;padding:16px;white-space:pre-wrap;font-size:14px}
+.send-status{display:none;margin-top:16px;border-radius:16px;padding:18px 18px 16px;font-size:15px;line-height:1.55}
+.send-status.show{display:block}
+.send-status.sending{background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+.send-status.sent{background:#e7fbef;border:1.5px solid var(--wa);color:#06351a}
+.send-status.sent strong{font-family:"Sora";font-size:18px;display:block;margin-bottom:4px;color:#06351a}
+.send-status.fallback{background:#fff7e6;border:1.5px solid #e6a817;color:#5c3d00}
+.send-status.fallback strong{font-family:"Sora";font-size:16px;display:block;margin-bottom:4px}
+@media (prefers-color-scheme: dark){.send-status.sent{background:#0d3320;color:#d6ffe2}.send-status.sent strong{color:#fff}.send-status.fallback{background:#3a2a05;color:#ffe9a8}.send-status.fallback strong{color:#fff}}
+.btn[disabled]{opacity:.65;pointer-events:none}
+
+/* ---------- footer ---------- */
+footer{background:linear-gradient(160deg,var(--navy),var(--deep) 55%,var(--deep2));color:#c9dde8;margin-top:0;position:relative;overflow:hidden}
+footer:before{content:"";display:block;height:3px;background:linear-gradient(90deg,var(--turq),var(--turq2),var(--deep),var(--turq));background-size:220% 100%;animation:borderflow 8s linear infinite}
+.foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:34px;padding:52px 0 36px}
+@media(max-width:920px){.foot-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.foot-grid{grid-template-columns:1fr}}
+.foot-brand .logo .word b{color:#fff}
+.foot-brand p{font-size:14.5px;line-height:1.65;color:#a9c4d3;max-width:360px;margin:16px 0 0}
+footer h4{font-family:"Sora";color:#fff;font-size:15px;margin:6px 0 15px;letter-spacing:.02em}
+.foot-links{display:grid;gap:4px;justify-items:start}
+.foot-links button{background:none;border:0;color:#c9dde8;cursor:pointer;font:inherit;font-size:14.5px;padding:5px 0;text-align:left}
+.foot-links button:hover,.foot-links li:hover{color:var(--turq2)}
+.foot-links ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14.5px}
+.foot-contact p{font-size:14.5px;margin:0 0 12px;color:#a9c4d3}
+.foot-contact .num-line{font-family:"JetBrains Mono",monospace;color:#fff;font-weight:700;font-size:16px;letter-spacing:.02em}
+.foot-wa{display:inline-flex;align-items:center;gap:9px;background:var(--wa);color:#06351a;font-weight:800;text-decoration:none;padding:12px 18px;border-radius:999px;font-size:14.5px;margin-top:6px}
+.foot-bottom{border-top:1px solid rgba(125,238,244,.18);padding:20px 0 26px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:13.5px;color:#8fb0c2}
+.foot-bottom b{color:#e8f7f8}
+
+/* ---------- floating WhatsApp ---------- */
+.wa-float{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;align-items:center;gap:10px;text-decoration:none}
+.wa-float .wa-label{background:var(--deep);color:#fff;font-weight:700;font-size:14px;padding:11px 16px;border-radius:999px;box-shadow:var(--shadow);white-space:nowrap}
+.wa-float .wa-btn{position:relative;width:60px;height:60px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 14px 32px rgba(18,140,75,.45);flex-shrink:0}
+.wa-float .wa-btn:before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--wa);animation:pulse-ring 2s ease-out infinite;z-index:-1}
+.wa-float:hover .wa-btn{transform:scale(1.06)}
+@media(max-width:560px){.wa-float .wa-label{display:none}.wa-float{right:16px;bottom:16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="#" data-go="home" aria-label="Ojo Marvelous — home">
+    <img src="assets/logo.svg" alt="MV logo — interlocked M and V with a play button, in turquoise and deep blue"/>
+    <span class="word"><b>Ojo Marvelous</b><span>Video Editing • MV</span></span>
+  </a>
+  <button class="burger" id="burger" aria-label="Menu">☰ Menu</button>
+  <nav class="links" id="links">
+    <button data-go="home" class="active">Home</button>
+    <button data-go="about">About</button>
+    <button data-go="portfolio">Portfolio</button>
+    <button data-go="services">Services</button>
+    <button data-go="contact">Contact</button>
+  </nav>
+  <button class="cta" data-go="contact">Start a project →</button>
+</div></header>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div>
+      <span class="eyebrow"><i></i> Video editor — editing only, done properly</span>
+      <h1>Raw footage in.<br/>A video people <em>finish watching</em> out.</h1>
+      <p class="lead">I'm Ojo Marvelous — Marvel. I edit video only, and I edit for retention: the first 3 seconds, the cut that keeps momentum, the caption that gets read, and the ending that earns the next click, save or sale.</p>
+      <div class="hero-actions">
+        <button class="btn primary" data-go="portfolio">▶ Watch the work</button>
+        <button class="btn dark" data-go="contact">Brief me on your video</button>
+        <a class="btn wa" href="https://wa.me/2348051462297?text=Hi%20Marvelous%2C%20I%20need%20a%20video%20edited." target="_blank" rel="noopener">WhatsApp me</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>9:16 first</b><span>Reels, TikTok &amp; Shorts built vertical-first, not cropped as an afterthought</span></div>
+        <div class="stat"><b>3 formats</b><span>Short-form, long-form &amp; event highlights from one editor</span></div>
+        <div class="stat"><b>1 point of contact</b><span>You brief Marvel directly — no account manager in between</span></div>
+      </div>
+    </div>
+    <div class="portrait-wrap">
+      <span class="float-chip chip-a"><i></i> CapCut • Canva • Filmora</span>
+      <span class="float-chip chip-b"><i></i> Captions burned in</span>
+      <div class="gborder"><div class="inner">
+        <img class="main" src="assets/marvel-portrait.png" alt="Ojo Marvelous in a grey three-piece suit, hands clasped, against a white background"/>
+      </div></div>
+      <div class="timeline" aria-hidden="true">
+        <div class="tl-head"><span>Timeline — current project</span><span class="mono">00:30 • 9:16</span></div>
+        <div class="clips"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="float"><b>Currently cutting</b><p>UGC product videos, vertical short-form, and long-form edits for channels.</p></div>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack">
+    <span>UGC Product Videos <b>◆</b></span><span>Reels &amp; TikTok <b>◆</b></span><span>YouTube Editing <b>◆</b></span><span>Long-form Editing <b>◆</b></span><span>Colour Grade <b>◆</b></span><span>Captions &amp; Sound <b>◆</b></span><span>Event Highlights <b>◆</b></span>
+  </div></div>
+
+  <div class="strip reveal">
+    <figure><img src="assets/edit-suite.jpg" alt="Video editing suite with dual monitors showing an editing timeline and colour scopes"/><figcaption>The grade matters<small>Colour, contrast and skin tones — finished, not filtered.</small></figcaption></figure>
+    <figure><img src="assets/reels.jpg" alt="Creator recording a vertical short-form video on a phone mounted on a tripod"/><figcaption>Made for the feed<small>Hooks, captions and pacing designed for phones.</small></figcaption></figure>
+    <figure><img src="assets/product-shoot.jpg" alt="Studio product video shoot with camera, slider and monitors showing a bottle on set"/><figcaption>Product videos that sell the detail<small>UGC and studio-style edits where the product stays exactly as supplied.</small></figcaption></figure>
+  </div>
+
+  <div class="section reveal">
+    <div class="section-head"><div><h2>What I actually edit</h2><p>Three clear lanes — so you know exactly what you're booking, and what you're not.</p></div><button class="btn" data-go="services">See all services →</button></div>
+    <div class="grid3">
+      <article class="card"><div class="num">01</div><h3>UGC &amp; product videos</h3><p>Silent, text-led product videos where the item looks exactly like your photos — same folds, same ties, same proportions. Built for 30-second vertical ads and shop posts.</p><ul><li>9:16, text overlay in your brand colours</li><li>Front / back / detail storytelling</li><li>No fake voiceover unless you ask for it</li></ul></article>
+      <article class="card"><div class="num">02</div><h3>Short-form editing</h3><p>Reels, TikTok and Shorts cut for watch time: hook first, dead air removed, captions burned in, beats matched to the sound.</p><ul><li>Hook in the first 3 seconds</li><li>Auto-style captions, cleaned up by hand</li><li>Trend-aware cuts without copying trends blindly</li></ul></article>
+      <article class="card"><div class="num">03</div><h3>Long-form &amp; channel edits</h3><p>Longer edits built for retention from footage you supply: structure, pacing and polish from the first minute to the end screen.</p><ul><li>Hook, chapters &amp; story structure</li><li>Scene pacing, music and emotional beats</li><li>Titles, thumbnail brief &amp; end screens in mind</li></ul></article>
+    </div>
+  </div>
+
+  <div class="section reveal">
+    <div class="section-head"><div><h2>How a project runs</h2><p>No vague “send it and see.” This is the exact flow.</p></div></div>
+    <div class="process">
+      <div class="step"><span class="n">STEP 01</span><b>Brief</b><p>You send the goal, platform, length and your raw clips / product photos via the Contact page brief builder — or straight on WhatsApp.</p></div>
+      <div class="step"><span class="n">STEP 02</span><b>First cut</b><p>Structure, hook and pacing first. You see the story before polish, so changes are cheap.</p></div>
+      <div class="step"><span class="n">STEP 03</span><b>Polish</b><p>Captions, colour, sound design, text overlays and exports in the right size for each platform.</p></div>
+      <div class="step"><span class="n">STEP 04</span><b>Revisions</b><p>You comment, I revise. Final files delivered ready to post — not a project file you can't open.</p></div>
+    </div>
+  </div>
+
+  <div class="section reveal" id="testimonials">
+    <div class="section-head"><div><h2>Testimonials</h2><p>Real client words only — this section stays empty until Marvel adds them.</p></div></div>
+    <div class="testimonial-empty">
+      <span class="tag">Awaiting real client quotes</span>
+      <h3 style="margin-top:12px">No testimonials added yet</h3>
+      <p style="color:var(--muted);margin:0;max-width:720px">Marvel hasn't added any client testimonials to this website yet, so none are shown here — no invented names, quotes or reviews. When a real client gives permission to be quoted, their exact words will appear in one of the slots below, with their name and the type of video Marvel edited for them.</p>
+      <div class="testimonial-slots" aria-label="Empty testimonial slots for future real client quotes">
+        <div class="t-slot"><strong>Client quote — slot 1</strong>Reserved for a real client's own words, their name, and their project (for example: UGC product video, Reel, or YouTube edit).</div>
+        <div class="t-slot"><strong>Client quote — slot 2</strong>Reserved for a real client's own words, their name, and their project. Nothing will be written here on a client's behalf.</div>
+        <div class="t-slot"><strong>Client quote — slot 3</strong>Reserved for a real client's own words, their name, and their project. Send Marvel the quote and it replaces this slot exactly as written.</div>
+      </div>
+      <p style="color:var(--muted);margin:16px 0 0;font-size:14px"><strong style="color:var(--ink)">Worked with Marvel?</strong> Send your quote via the Contact page and it can be added here — in your words, not rewritten.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="page" id="page-about">
+  <div class="about-hero">
+    <div class="gborder"><div class="inner"><img src="assets/marvel-portrait.png" alt="Portrait of Ojo Marvelous in a grey three-piece suit with patterned tie"/></div></div>
+    <div>
+      <span class="eyebrow"><i></i> About — Ojo Marvelous</span>
+      <h2 style="font-size:38px;margin:16px 0 14px">Marvel is the nickname.<br/>Marvelous is the standard.</h2>
+      <p style="color:var(--muted);font-size:18px">I'm Ojo Marvelous. Most people call me Marvel — that's where the <strong style="color:var(--ink)">MV</strong> mark comes from: an M and a V cut together, with a play button in the notch. My background is in graphic design and video editing, but this site is deliberately for one thing only: <strong style="color:var(--ink)">video editing</strong>. That's the work I want clients to judge me on.</p>
+      <p style="color:var(--muted)">My recent work leans into what clients keep asking for: short, product-faithful UGC videos that respect the exact item in the photo, vertical short-form cut for watch time, and longer edits where pacing, captions and sound carry the story from the footage supplied.</p>
+      <div class="grid2" style="margin-top:20px">
+        <div class="card"><h3>How I cut</h3><p>Hook first. Remove anything that doesn't move the story or the sale. Let a good moment breathe instead of cutting it to death.</p></div>
+        <div class="card"><h3>What I won't do</h3><p>Change your product to look “better” than it is, add a voice you didn't approve, or deliver a vertical video that's just a cropped widescreen edit.</p></div>
+      </div>
+      <h3 style="margin-top:26px">Tools I work in</h3>
+      <div class="tools"><span>CapCut</span><span>Canva</span><span>Filmora</span></div>
+      <div class="hero-actions"><button class="btn primary" data-go="portfolio">See portfolio</button><button class="btn" data-go="contact">Work with me</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section class="page" id="page-portfolio">
+  <span class="eyebrow"><i></i> Portfolio</span>
+  <h2 style="font-size:38px;margin:16px 0 10px">Work, organised by what it was made to do</h2>
+  <p style="color:var(--muted);max-width:640px">Filter by job type. The three samples below play right here on the page — press play on any of them.</p>
+  <div class="filters" id="filters">
+    <button class="active" data-filter="all">All work</button><button data-filter="longform">Long-form</button><button data-filter="ugc">UGC &amp; product</button><button data-filter="shorts">Short-form</button><button data-filter="grade">Colour &amp; polish</button>
+  </div>
+  <div class="work" id="workGrid">
+    <article data-cat="longform"><div class="imgwrap"><img src="assets/edit-suite.jpg" alt="Editing suite grading a long-form video"/></div><div class="body"><span class="tag">Long-form edit</span><h3 style="margin:10px 0 6px">Long-form edit — hook, chapters &amp; end screen</h3><p style="color:var(--muted);margin:0">A retention-led edit from client-supplied footage: cold-open hook, chapter pacing, B-roll and overlays, colour grade and captions — plus Shorts cutdowns from the same footage.</p></div></article>
+    <article data-cat="ugc"><div class="imgwrap"><img src="assets/product-shoot.jpg" alt="Product video shoot in a studio"/></div><div class="body"><span class="tag">UGC • 9:16 • 30 sec</span><h3 style="margin:10px 0 6px">Black dress — “Cute from the front, cute from the back”</h3><p style="color:var(--muted);margin:0">Silent UGC product video with black / white / gold text overlay: front, back, then “Effortless. Flowy. Timeless.” Product kept exactly as photographed.</p></div></article>
+    <article data-cat="shorts"><video controls preload="metadata" playsinline poster="assets/poster-luxury-home-tour.jpg" src="assets/luxury-home-tour.mp4" aria-label="Luxury home tour video sample"></video><div class="body"><span class="tag">Sample • 9:16 • 34 sec</span><h3 style="margin:10px 0 6px">Luxury home tour</h3><p style="color:var(--muted);margin:0">A sunset exterior flowing into the living room — smooth pacing and a warm grade, cut vertical-first. Press play to watch it here.</p></div></article>
+    <article data-cat="shorts"><video controls preload="metadata" playsinline poster="assets/poster-calm-desk-workspace.jpg" src="assets/calm-desk-workspace.mp4" aria-label="Calm desk workspace video sample"></video><div class="body"><span class="tag">Sample • 9:16 • 23 sec</span><h3 style="margin:10px 0 6px">Calm desk workspace</h3><p style="color:var(--muted);margin:0">From an open notebook to the laptop — a quiet, slow-paced vertical edit with soft natural light. Press play to watch it here.</p></div></article>
+    <article data-cat="shorts"><video controls preload="metadata" playsinline poster="assets/poster-sports-car-night.jpg" src="assets/sports-car-night.mp4" aria-label="Sports car at night video sample"></video><div class="body"><span class="tag">Sample • 9:16 • 16 sec</span><h3 style="margin:10px 0 6px">Sports car at night</h3><p style="color:var(--muted);margin:0">A rainy night drive through the city — punchy cuts and a moody grade, built for vertical. Press play to watch it here.</p></div></article>
+    <article data-cat="shorts"><div class="imgwrap"><img src="assets/reels.jpg" alt="Vertical short-form video being recorded on a phone"/></div><div class="body"><span class="tag">Short-form • Reels / Shorts</span><h3 style="margin:10px 0 6px">Vertical-first short-form edits</h3><p style="color:var(--muted);margin:0">Hook-led cuts with burned-in captions, reframed for 9:16 from the start — not cropped at export.</p></div></article>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="page" id="page-services">
+  <span class="eyebrow"><i></i> Services — video editing only</span>
+  <h2 style="font-size:38px;margin:16px 0 10px">Pick the lane. Get a finished video, not just an edit.</h2>
+  <p style="color:var(--muted);max-width:640px">Every service includes the right export sizes for the platform, captions where they matter, and a revision round. Tell me the goal on the Contact page and I'll confirm scope and price before we start — no surprise pricing on this page.</p>
+  <div class="grid3" style="margin-top:24px">
+    <article class="card"><div class="num">01</div><h3>UGC Product Videos</h3><p>For sellers and brands who need the product shown exactly as it is.</p><ul><li>9:16 vertical, ~30 seconds</li><li>Text overlay only, or your voice if you supply it</li><li>Front, back &amp; detail sequence</li><li>Delivered ready for ads &amp; shop posts</li></ul></article>
+    <article class="card"><div class="num">02</div><h3>Reels, TikTok &amp; Shorts</h3><p>For creators posting consistently who need pace and consistency.</p><ul><li>Hook + captions + beat cuts</li><li>Dead air &amp; filler removed</li><li>Consistent caption &amp; title style</li><li>Batch editing available</li></ul></article>
+    <article class="card"><div class="num">03</div><h3>YouTube Editing</h3><p>For channels that need retention, not just trimming.</p><ul><li>Intro hook &amp; chapter pacing</li><li>B-roll, overlays &amp; sound design</li><li>End screen &amp; next-video flow</li><li>Shorts cutdowns from the same video</li></ul></article>
+    <article class="card"><div class="num">04</div><h3>Long-form &amp; Narrative Editing</h3><p>Story-led editing from footage and a script or outline you supply.</p><ul><li>Story structure &amp; scene breakdown</li><li>Key moments &amp; pacing beats kept in</li><li>Music &amp; emotional pacing</li><li>Chaptered exports for longer videos</li></ul></article>
+    <article class="card"><div class="num">05</div><h3>Events &amp; Highlights</h3><p>Weddings, birthdays, church &amp; business events cut into something rewatchable.</p><ul><li>Highlight film + full moments kept</li><li>Music matched to the mood</li><li>Vertical teaser for socials included</li></ul></article>
+    <article class="card"><div class="num">06</div><h3>Colour, Sound &amp; Rescue</h3><p>Already edited but not finished? I polish what you have.</p><ul><li>Colour correction &amp; grade</li><li>Audio cleanup &amp; loudness for platforms</li><li>Caption burn-in &amp; re-export in correct sizes</li></ul></article>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="price-note"><h3 style="color:#fff">How pricing works</h3><p style="color:#cfe8ec;position:relative;z-index:1">Price depends on <b>length, raw footage amount, and turnaround</b> — not a flat guess. Send the brief, I reply with a fixed quote for that video before any work starts.</p></div>
+    <div>
+      <details open><summary>What do you need from me to start?</summary><p>Your raw clips or product photos, the platform, target length, any text that must appear on screen, and one example video you like (if you have one).</p></details>
+      <details><summary>Can you add my samples to this site later?</summary><p>Yes — that's how the Portfolio page is built. Send the video or link and it replaces a reserved slot in the same design.</p></details>
+      <details><summary>Do you add voiceover?</summary><p>Only if you ask for it. My UGC work is often silent with designed text overlay — I won't add talking or a voice you didn't approve.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="page" id="page-contact">
+  <div class="grid2" style="align-items:start">
+    <div>
+      <span class="eyebrow"><i></i> Contact</span>
+      <h2 style="font-size:36px;margin:16px 0 12px">Brief Marvel in 60 seconds</h2>
+      <p style="color:var(--muted)">Fill in the brief builder and hit send — your brief is emailed straight to Marvel automatically, so he sees it even if you don't use WhatsApp. You can also send the same brief on WhatsApp to <strong style="color:var(--ink)">+234 805 146 2297</strong> if you prefer.</p>
+
+      <div class="contact-visual" style="margin-top:20px">
+        <div class="gborder"><div class="inner">
+          <img class="main" src="assets/edit-suite.jpg" alt="Video editing suite with dual monitors, timeline and colour scopes — where your video gets cut and graded"/>
+        </div></div>
+        <div class="contact-mini">
+          <figure><img src="assets/reels.jpg" alt="Creator filming a vertical video on a phone tripod for Reels and TikTok"/><figcaption>Shot for the feed, cut for watch time</figcaption></figure>
+          <figure><img src="assets/product-shoot.jpg" alt="Studio product video shoot with cinema camera and monitors"/><figcaption>Your product, exactly as supplied</figcaption></figure>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:14px;margin-top:16px">
+        <div class="method">
+          <span class="ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5-.3.6-.6.8-.4 1.1.7 1.2 1.6 2 2.8 2.6.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg></span>
+          <div>
+            <h3>Fastest: WhatsApp</h3>
+            <p>Message me directly on <strong style="color:var(--ink)">+234 805 146 2297</strong> — send your clips or product photos there once we've agreed the brief.</p>
+            <a class="btn wa" style="margin-top:12px" href="https://wa.me/2348051462297?text=Hi%20Marvelous%2C%20I%20need%20a%20video%20edited." target="_blank" rel="noopener">Message on WhatsApp</a>
+          </div>
+        </div>
+        <div class="method">
+          <span class="ic" style="background:var(--chip);color:var(--deep);border-color:var(--line)" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 6 12 13 2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></span>
+          <div>
+            <h3>By email — automatic from the form</h3>
+            <p style="margin-bottom:10px">Form submissions go straight to <strong style="color:var(--ink)">ojo.marvelous.fiverr@gmail.com</strong>. Add your own email or WhatsApp number in the form so Marvel can reply to you.</p>
+            <h3 style="margin-top:16px">What to send with your first message</h3>
+            <ul class="checklist">
+              <li>The goal of the video and where it will be posted</li>
+              <li>Your raw clips, or the product photos exactly as they are</li>
+              <li>Target length and any text that must appear on screen</li>
+              <li>Your deadline, if you have one</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gborder"><div class="inner" style="padding:26px">
+      <h3 style="font-size:20px;margin-bottom:4px">Project brief builder</h3>
+      <p style="color:var(--muted);margin:0 0 18px;font-size:14.5px">Answer these and hit send — your brief is emailed straight to Marvel at ojo.marvelous.fiverr@gmail.com. You'll see a “Brief sent” confirmation here. Prefer WhatsApp? You can send the same brief there too.</p>
+      <form id="briefForm">
+        <label>Your name <input required id="fName" placeholder="e.g. Adaeze O."></label>
+        <label>Your email or WhatsApp number — so Marvel can reply to you <input required id="fContact" type="text" inputmode="email" autocomplete="email" placeholder="e.g. you@example.com or +234 801 234 5678"><span style="font-weight:400;color:var(--muted);font-size:13px">Marvel will only use this to reply to your brief.</span></label>
+        <label>What are we editing?
+          <select id="fType"><option>UGC product video (9:16)</option><option>Reel / TikTok / Short</option><option>YouTube video</option><option>Long-form / narrative edit</option><option>Event highlight</option><option>Colour / sound polish</option></select></label>
+        <label>Platform <select id="fPlat"><option>TikTok</option><option>Instagram Reels</option><option>YouTube Shorts</option><option>YouTube (long-form)</option><option>Facebook</option><option>WhatsApp / Shop post</option></select></label>
+        <label>Target length <select id="fLen"><option>Under 30 seconds</option><option>30–60 seconds</option><option>1–3 minutes</option><option>3–10 minutes</option><option>10+ minutes / in parts</option></select></label>
+        <label>What have you got ready? <select id="fReady"><option>Raw clips ready to send</option><option>Product photos ready</option><option>Script / story written</option><option>Just an idea so far</option></select></label>
+        <label>Anything that must be exact? <textarea id="fNotes" placeholder="Text that must appear on screen, colours, product details that must not change, deadline…"></textarea></label>
+        <button class="btn primary" type="submit" id="submitBtn" style="justify-content:center">Send my brief →</button>
+        <p style="color:var(--muted);font-size:13px;margin:0">Sending emails Marvel at ojo.marvelous.fiverr@gmail.com with all the details above. No need to tap WhatsApp for him to see it.</p>
+      </form>
+      <div id="sendStatus" class="send-status" role="status" aria-live="polite"></div>
+      <div id="briefOut" style="margin-top:16px;display:none">
+        <p style="font-weight:700;margin:0 0 8px;font-size:14px">Your brief</p>
+        <div class="output" id="briefText"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">Also send on WhatsApp</a>
+          <button class="btn dark" id="copyBtn" type="button">Copy brief</button>
+          <a class="btn" id="mailBtn" href="#" target="_blank" rel="noopener">Open in your email app ↗</a>
+        </div>
+        <p id="copyMsg" style="color:var(--muted);font-size:13px"></p>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="#" data-go="home" aria-label="Ojo Marvelous — home">
+          <img src="assets/logo.svg" alt="MV logo — interlocked M and V with a play button, in turquoise and deep blue"/>
+          <span class="word"><b>Ojo Marvelous</b><span>Video Editing • MV</span></span>
+        </a>
+        <p>I'm Marvel — a video editor for brands, sellers and creators. I cut UGC product videos that keep your product exactly as photographed, vertical short-form built for watch time, long-form edits built for retention, and event highlights people actually rewatch. Raw footage in, a finished video people actually finish watching out.</p>
+        <p style="margin-top:12px"><span class="mono" style="color:var(--turq2);font-size:12.5px;letter-spacing:.08em">TURQUOISE ◆ WHITE ◆ DEEP BLUE — MV</span></p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <div class="foot-links">
+          <button data-go="home">Home</button>
+          <button data-go="about">About Marvel</button>
+          <button data-go="portfolio">Portfolio</button>
+          <button data-go="services">Services</button>
+          <button data-go="contact">Contact &amp; brief builder</button>
+        </div>
+      </div>
+      <div>
+        <h4>What I edit</h4>
+        <div class="foot-links"><ul>
+          <li>UGC &amp; product videos (9:16)</li>
+          <li>Reels, TikTok &amp; Shorts</li>
+          <li>YouTube long-form editing</li>
+          <li>Long-form &amp; narrative editing</li>
+          <li>Events &amp; highlights</li>
+          <li>Colour, sound &amp; rescue</li>
+        </ul></div>
+      </div>
+      <div class="foot-contact">
+        <h4>Start a project</h4>
+        <p>The fastest way to reach me is WhatsApp — send your goal, your clips or product photos, and your deadline.</p>
+        <p class="num-line">+234 805 146 2297</p>
+        <p style="margin-top:6px"><a href="mailto:ojo.marvelous.fiverr@gmail.com" style="color:#fff;font-weight:700;text-decoration:underline">ojo.marvelous.fiverr@gmail.com</a><br/><span style="font-size:13.5px">Briefs from the contact form are emailed here automatically.</span></p>
+        <a class="foot-wa" href="https://wa.me/2348051462297?text=Hi%20Marvelous%2C%20I%20need%20a%20video%20edited." target="_blank" rel="noopener"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5-.3.6-.6.8-.4 1.1.7 1.2 1.6 2 2.8 2.6.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg> Chat on WhatsApp</a>
+        <p style="margin-top:14px">Prefer a form? Use the <button data-go="contact" style="background:none;border:0;color:var(--turq2);cursor:pointer;font:inherit;font-weight:700;padding:0;text-decoration:underline">brief builder</button> and it writes your brief for you.</p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span><b>© 2026 Ojo Marvelous (Marvel) — MV.</b> Video editing only.</span>
+      <span>UGC • Short-form • Long-form • Events</span>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/2348051462297?text=Hi%20Marvelous%2C%20I%20need%20a%20video%20edited." target="_blank" rel="noopener" aria-label="Chat with Marvelous on WhatsApp">
+  <span class="wa-label">Chat on WhatsApp</span>
+  <span class="wa-btn"><svg width="31" height="31" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5-.3.6-.6.8-.4 1.1.7 1.2 1.6 2 2.8 2.6.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg></span>
+</a>
+
+<script>
+// duplicate ticker content for a seamless loop
+(function(){var t=document.getElementById('tickerTrack'); if(t) t.innerHTML+=t.innerHTML;})();
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('#links button').forEach(b=>b.classList.toggle('active', b.dataset.go===id));
+  document.getElementById('links').classList.remove('open');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+  requestAnimationFrame(observeReveals);
+}
+document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();go(el.dataset.go)}));
+document.getElementById('burger').addEventListener('click',()=>document.getElementById('links').classList.toggle('open'));
+document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+  const f=b.dataset.filter;
+  document.querySelectorAll('#workGrid article').forEach(a=>{ a.style.display=(f==='all'||a.dataset.cat===f)?'':'none'; });
+}));
+document.getElementById('briefForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var v=function(id){return document.getElementById(id).value.trim();};
+  var nameVal=v('fName')||'—';
+  var contactVal=v('fContact')||'—';
+  var txt='Hi Marvelous,\n\nMy name is '+nameVal+'.\nReply to me at: '+contactVal+'\nProject: '+v('fType')+'\nPlatform: '+v('fPlat')+'\nTarget length: '+v('fLen')+'\nReady: '+v('fReady')+'\nMust be exact / notes: '+(v('fNotes')||'—')+'\n\nPlease quote for this video.';
+  document.getElementById('briefText').textContent=txt;
+  document.getElementById('briefOut').style.display='block';
+  document.getElementById('mailBtn').href='mailto:ojo.marvelous.fiverr@gmail.com?subject='+encodeURIComponent('Video editing brief from '+nameVal)+'&body='+encodeURIComponent(txt);
+  document.getElementById('waBtn').href='https://wa.me/2348051462297?text='+encodeURIComponent(txt);
+  window._brief=txt;
+  var statusEl=document.getElementById('sendStatus');
+  var submitBtn=document.getElementById('submitBtn');
+  statusEl.className='send-status show sending';
+  statusEl.innerHTML='<strong style="display:block;margin-bottom:2px">Sending your brief…</strong> Emailing it to Marvel now — please keep this page open for a second.';
+  submitBtn.disabled=true;
+  submitBtn.textContent='Sending…';
+  var isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactVal);
+  var payload={
+    name:nameVal,
+    contact:contactVal,
+    project_type:v('fType'),
+    platform:v('fPlat'),
+    target_length:v('fLen'),
+    ready:v('fReady'),
+    notes:v('fNotes')||'—',
+    message:txt,
+    _subject:'New video editing brief from '+nameVal,
+    _template:'table',
+    _captcha:'false'
+  };
+  if(isEmail){ payload.email=contactVal; payload._replyto=contactVal; }
+  try{
+    var res=await fetch('https://formsubmit.co/ajax/ojo.marvelous.fiverr@gmail.com',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    if(!res.ok){ throw new Error('Send failed'); }
+    statusEl.className='send-status show sent';
+    statusEl.innerHTML='<strong>✓ Brief sent</strong> Thank you, '+nameVal.replace(/</g,'&lt;')+'. Your brief has been emailed to Marvel at ojo.marvelous.fiverr@gmail.com with all your details. He will reply to <b>'+contactVal.replace(/</g,'&lt;')+'</b>. Want it faster? You can also send the same brief on WhatsApp below.';
+    submitBtn.textContent='Brief sent ✓ — send another?';
+  }catch(err){
+    statusEl.className='send-status show fallback';
+    statusEl.innerHTML='<strong>Your brief is ready — one more tap to deliver it</strong> The automatic email could not be confirmed just now, so please tap <b>“Also send on WhatsApp”</b> below (to +234 805 146 2297) or “Open in your email app” to send it to ojo.marvelous.fiverr@gmail.com. Your brief is shown below so nothing is lost.';
+    submitBtn.textContent='Try sending again →';
+  }finally{
+    submitBtn.disabled=false;
+    statusEl.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+});
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText(window._brief||''); document.getElementById('copyMsg').textContent='Copied — paste it into WhatsApp, email or wherever suits you.'; }catch(_){ document.getElementById('copyMsg').textContent='Select the brief text above and copy it manually.'; }
+});
+// scroll reveal
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}})},{threshold:.12}):null;
+function observeReveals(){ document.querySelectorAll('.page.active .reveal:not(.in)').forEach(function(el){ if(io) io.observe(el); else el.classList.add('in'); }); }
+observeReveals();
+const h=(location.hash||'').replace('#',''); if(['home','about','portfolio','services','contact'].includes(h)) go(h);
+</script>
+</body>
+</html>
