@@ -237,12 +237,19 @@ footer h4{font-family:"Sora";color:#fff;font-size:15px;margin:6px 0 15px;letter-
 .foot-bottom b{color:#e8f7f8}
 
 /* ---------- floating WhatsApp ---------- */
-.wa-float{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;align-items:center;gap:10px;text-decoration:none}
+.wa-float{position:fixed;right:20px;bottom:calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));z-index:80;display:flex;align-items:center;gap:10px;text-decoration:none}
 .wa-float .wa-label{background:var(--deep);color:#fff;font-weight:700;font-size:14px;padding:11px 16px;border-radius:999px;box-shadow:var(--shadow);white-space:nowrap}
 .wa-float .wa-btn{position:relative;width:60px;height:60px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 14px 32px rgba(18,140,75,.45);flex-shrink:0}
 .wa-float .wa-btn:before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--wa);animation:pulse-ring 2s ease-out infinite;z-index:-1}
 .wa-float:hover .wa-btn{transform:scale(1.06)}
-@media(max-width:560px){.wa-float .wa-label{display:none}.wa-float{right:16px;bottom:16px}}
+@media(max-width:560px){.wa-float .wa-label{display:none}.wa-float{right:16px}}
+
+/* ---------- floating Behance (stacked above WhatsApp) ---------- */
+.be-float{position:fixed;right:20px;bottom:calc(94px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));z-index:80;display:flex;align-items:center;gap:10px;text-decoration:none;background:var(--deep);color:#fff;font-weight:800;font-size:15px;padding:9px 18px 9px 9px;border-radius:999px;border:1px solid rgba(125,238,244,.45);box-shadow:0 14px 32px rgba(10,37,64,.4);transition:transform .18s,box-shadow .18s}
+.be-float .be-mark{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--turq),var(--turq2));color:#032630;display:grid;place-items:center;font-family:"Sora",sans-serif;font-weight:800;font-size:17px;letter-spacing:-.03em;line-height:1;flex-shrink:0}
+.be-float .be-arrow{color:var(--turq2);font-weight:800}
+.be-float:hover{transform:translateY(-2px);box-shadow:0 18px 38px rgba(10,37,64,.48)}
+@media(max-width:560px){.be-float{right:16px;padding:7px 14px 7px 7px;font-size:14px}.be-float .be-mark{width:38px;height:38px;font-size:16px}}
 </style>
 </head>
 <body>
@@ -535,6 +542,12 @@ footer h4{font-family:"Sora";color:#fff;font-size:15px;margin:6px 0 15px;letter-
     </div>
   </div>
 </footer>
+
+<a class="be-float" href="https://www.behance.net/marvelousojo25" target="_blank" rel="noopener" aria-label="See Ojo Marvelous's work on Behance">
+  <span class="be-mark" aria-hidden="true">Bē</span>
+  <span>Behance</span>
+  <span class="be-arrow" aria-hidden="true">↗</span>
+</a>
 
 <a class="wa-float" href="https://wa.me/2348051462297?text=Hi%20Marvelous%2C%20I%20need%20a%20video%20edited." target="_blank" rel="noopener" aria-label="Chat with Marvelous on WhatsApp">
   <span class="wa-label">Chat on WhatsApp</span>
